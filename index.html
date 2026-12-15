@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Learning Keamanan Digital</title>
+
+<style>
+:root {
+  --blue:#1e4fd8;
+  --purple:#6d3fd4;
+  --bg:#f6f8ff;
+  --ink:#14213d;
+  --line:#d6def5;
+  --soft:#e8efff;
+  --ok:#16a34a;
+  --bad:#dc2626;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+
+header { position:sticky; top:0; background:white; padding:15px; display:flex; align-items:center; gap:15px; border-bottom:1px solid var(--line); z-index:10; }
+header b { color:var(--blue); white-space:nowrap; }
+.bar { flex:1; height:9px; background:var(--soft); border-radius:20px; overflow:hidden; }
+#barfill { display:block; height:100%; width:0; background:var(--purple); transition:.3s; }
+.step { font-size:13px; white-space:nowrap; }
+
+main { max-width:850px; margin:auto; padding:20px; }
+.slide { display:none; }
+.slide.active { display:block; animation:fade .3s; }
+@keyframes fade { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+.card { background:white; padding:25px; border-radius:18px; margin-bottom:18px; border:1px solid var(--line); box-shadow:0 3px 12px #00000008; }
+h1,h2 { color:var(--blue); }
+h3 { margin-bottom:6px; }
+.badge { background:var(--purple); color:white; padding:5px 13px; border-radius:20px; font-size:13px; }
+
+.hero { text-align:center; }
+.hero svg { width:150px; height:150px; margin:10px auto; display:block; }
+.meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; text-align:left; }
+.meta div { background:var(--soft); padding:12px; border-radius:10px; }
+.meta b { display:block; color:var(--blue); }
+
+button { border:0; padding:12px 22px; border-radius:10px; background:var(--purple); color:white; font-size:15px; font-weight:bold; cursor:pointer; font-family:inherit; }
+button:hover:not(:disabled) { opacity:.85; }
+button:disabled { cursor:not-allowed; opacity:.45; }
+.secondary { background:var(--soft); color:var(--blue); }
+.navigation { display:flex; justify-content:space-between; gap:10px; margin-top:20px; }
+
+.item { background:var(--soft); padding:15px; margin:10px 0; border-radius:12px; }
+.illus { display:block; margin:15px auto; max-width:100%; }
+.activity { border:2px dashed var(--purple); background:#faf7ff; }
+.activity-tag { display:inline-block; background:var(--purple); color:white; font-size:12px; padding:3px 10px; border-radius:20px; margin-bottom:8px; }
+.hidden { display:none; }
+textarea { width:100%; min-height:70px; padding:10px; border:1px solid var(--line); border-radius:10px; font-family:inherit; font-size:15px; }
+input[type=text] { width:100%; padding:12px; border:2px solid var(--line); border-radius:10px; font-size:16px; font-family:inherit; }
+
+/* kartu ancaman */
+.threats { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.threat { background:var(--soft); border-radius:14px; padding:14px; text-align:left; }
+.threat .ic { font-size:34px; }
+.threat button { margin-top:8px; padding:8px 14px; font-size:13px; }
+.threat .more { margin-top:10px; font-size:14px; background:white; border-radius:10px; padding:10px; }
+
+/* sorter */
+.pool, .bucket { min-height:56px; border-radius:12px; padding:8px; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; }
+.pool { background:white; border:1px solid var(--line); margin:10px 0; }
+.buckets { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.bucket { background:var(--soft); border:2px dashed var(--blue); flex-direction:column; flex-wrap:nowrap; cursor:pointer; }
+.bucket.over { background:#dbe4ff; }
+.bucket h4 { margin:0 0 4px; color:var(--blue); font-size:14px; }
+.chip { background:white; border:2px solid var(--line); padding:8px 12px; border-radius:10px; font-size:14px; cursor:grab; user-select:none; }
+.chip.sel { border-color:var(--purple); background:#f1eaff; }
+.chip.ok { border-color:var(--ok); background:#dcfce7; }
+.chip.bad { border-color:var(--bad); background:#fee2e2; }
+.sort-fb { margin-top:12px; font-size:14px; }
+.sort-fb li { margin:4px 0; }
+.hint { font-size:13px; color:#667085; }
+
+/* password */
+.meter { height:12px; background:#e5e7eb; border-radius:10px; overflow:hidden; margin:10px 0 4px; }
+.meter i { display:block; height:100%; width:0; background:var(--bad); transition:.3s; }
+.crit { list-style:none; padding:0; margin:8px 0; }
+.crit li { color:#667085; }
+.crit li.on { color:var(--ok); font-weight:bold; }
+
+/* kuis */
+.question { background:#f8faff; padding:15px; border:1px solid var(--line); border-radius:12px; margin:20px 0; }
+.option { display:block; width:100%; text-align:left; margin:10px 0; background:var(--soft); color:var(--ink); border:2px solid transparent; }
+.option:hover:not(:disabled) { border-color:var(--purple); }
+.option:disabled { opacity:1; }
+.option.correct { background:#dcfce7; color:#14532d; border-color:var(--ok); }
+.option.wrong { background:#fee2e2; color:#991b1b; border-color:var(--bad); }
+.feedback { font-weight:bold; margin:10px 0 0; }
+.explain { font-weight:normal; color:var(--ink); }
+
+.score-big { font-size:44px; margin:5px 0; }
+
+footer { text-align:center; padding:20px; color:#667085; font-size:13px; }
+
+@media(max-width:500px) {
+  main { padding:12px; }
+  .card { padding:18px; }
+  header { gap:8px; }
+  .step { font-size:11px; }
+  button { padding:10px 14px; font-size:13px; }
+  .buckets { grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <b>🛡️ Keamanan Digital</b>
+  <div class="bar"><i id="barfill"></i></div>
+  <span class="step" id="stepLbl"></span>
+</header>
+
+<main>
+
+<!-- SLIDE 1 : PEMBUKA -->
+<section class="slide active">
+  <div class="card hero">
+    <span class="badge">Modul Digital Interaktif</span>
+    <svg viewBox="0 0 120 120" role="img" aria-label="Ilustrasi perisai dan gembok">
+      <path d="M60 8 L104 24 V58 C104 84 84 104 60 112 C36 104 16 84 16 58 V24 Z" fill="#1e4fd8"/>
+      <path d="M60 18 L94 30 V58 C94 78 79 95 60 102 C41 95 26 78 26 58 V30 Z" fill="#6d3fd4"/>
+      <rect x="42" y="55" width="36" height="28" rx="5" fill="#fff"/>
+      <path d="M48 55 V47 C48 40 53 36 60 36 C67 36 72 40 72 47 V55" fill="none" stroke="#fff" stroke-width="6"/>
+      <circle cx="60" cy="68" r="4" fill="#1e4fd8"/>
+      <rect x="58" y="70" width="4" height="8" rx="2" fill="#1e4fd8"/>
+    </svg>
+    <h1>E-Learning Keamanan Digital</h1>
+    <p>Belajar mengenali ancaman di internet dan melindungi data pribadi dengan mudah.</p>
+
+    <div class="meta">
+      <div><b>Mata Pelajaran</b>Informatika</div>
+      <div><b>Materi</b>Keamanan Digital</div>
+      <div><b>Sasaran</b>SMP/MTs Kelas VII–IX</div>
+      <div><b>Waktu</b>±30 Menit</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Petunjuk Penggunaan</h3>
+    <ul>
+      <li>Tekan tombol <b>Mulai Belajar</b>.</li>
+      <li>Baca materi di setiap slide, lalu kerjakan kegiatan bertanda <b>Aktivitas</b>.</li>
+      <li>Gunakan tombol <b>Lanjut</b> dan <b>Kembali</b> (atau tombol panah ← → di keyboard).</li>
+      <li>Kerjakan kuis di slide 8, lalu lihat hasil dan rangkuman di slide 9.</li>
+    </ul>
+    <div class="navigation">
+      <span></span>
+      <button onclick="nextSlide()">Mulai Belajar ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2 : TUJUAN + PEMANTIK -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>🎯 Tujuan Pembelajaran</h2>
+    <p>Setelah mempelajari materi ini, peserta didik mampu:</p>
+    <ol>
+      <li>Memahami pengertian keamanan digital.</li>
+      <li>Mengenali berbagai ancaman di internet.</li>
+      <li>Melindungi data pribadi.</li>
+      <li>Membuat kata sandi yang kuat.</li>
+      <li>Menghindari tautan dan pesan mencurigakan.</li>
+      <li>Menerapkan kebiasaan aman saat menggunakan internet.</li>
+    </ol>
+  </div>
+
+  <div class="card activity">
+    <span class="activity-tag">Aktivitas 1 · Pertanyaan Pemantik</span>
+    <p><b>Mengapa kita harus menjaga keamanan data pribadi saat menggunakan internet?</b></p>
+    <textarea id="pemantik" placeholder="Tulis pendapatmu terlebih dahulu (boleh singkat)..."></textarea>
+    <p style="margin-top:10px"><button id="btnPemantik" onclick="revealPemantik()">Lihat Jawaban</button></p>
+    <div class="item hidden" id="jawabPemantik">
+      Karena data pribadi dapat disalahgunakan, misalnya untuk penipuan, pencurian akun, atau
+      pembuatan akun palsu, jika tidak dilindungi. Bandingkan dengan jawabanmu tadi!
+    </div>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="nextSlide()">Lanjut ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 3 : PENGERTIAN -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>🔐 Pengertian Keamanan Digital</h2>
+    <p>
+      Keamanan digital adalah upaya melindungi perangkat, akun, jaringan, dan informasi pribadi
+      dari ancaman yang terjadi di dunia digital.
+    </p>
+
+    <svg class="illus" viewBox="0 0 520 150" width="520" role="img" aria-label="Ilustrasi pengguna, perangkat, dan perisai pelindung">
+      <rect x="10" y="30" width="100" height="90" rx="12" fill="#e8efff" stroke="#1e4fd8" stroke-width="3"/>
+      <text x="60" y="85" font-size="34" text-anchor="middle">👤</text>
+      <text x="60" y="140" font-size="13" text-anchor="middle" fill="#14213d">Pengguna</text>
+
+      <path d="M120 75 H200" stroke="#6d3fd4" stroke-width="4" stroke-dasharray="8 6"/>
+
+      <path d="M260 18 L318 38 V80 C318 108 292 128 260 138 C228 128 202 108 202 80 V38 Z" fill="#6d3fd4"/>
+      <text x="260" y="92" font-size="40" text-anchor="middle">🔒</text>
+      <text x="260" y="152" font-size="13" text-anchor="middle" fill="#14213d">Keamanan Digital</text>
+
+      <path d="M320 75 H400" stroke="#6d3fd4" stroke-width="4" stroke-dasharray="8 6"/>
+
+      <rect x="410" y="30" width="100" height="90" rx="12" fill="#e8efff" stroke="#1e4fd8" stroke-width="3"/>
+      <text x="460" y="85" font-size="34" text-anchor="middle">🌐</text>
+      <text x="460" y="140" font-size="13" text-anchor="middle" fill="#14213d">Internet</text>
+    </svg>
+
+    <h3>Manfaat Keamanan Digital</h3>
+    <div class="item">🔒 Melindungi informasi pribadi.</div>
+    <div class="item">💻 Menjaga perangkat dari virus.</div>
+    <div class="item">🌐 Menghindari penipuan online.</div>
+    <div class="item">🛡️ Menjaga keamanan akun internet.</div>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="nextSlide()">Lanjut ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 4 : ANCAMAN -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>⚠️ Ancaman Keamanan Digital</h2>
+    <p class="hint">Aktivitas 2 · Eksplorasi: tekan tombol <b>Lihat contoh</b> pada setiap kartu.</p>
+
+    <div class="threats" id="threats"></div>
+    <p class="hint" id="threatCount" style="margin-top:12px"></p>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="nextSlide()">Lanjut ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 5 : DATA PRIBADI -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>👤 Melindungi Data Pribadi</h2>
+    <p>
+      Data pribadi adalah informasi yang berkaitan dengan identitas seseorang dan harus dijaga kerahasiaannya.
+      Contohnya: nama lengkap, alamat rumah, nomor telepon, email, foto identitas, dan informasi akun.
+    </p>
+
+    <h3>Cara Melindunginya</h3>
+    <ul>
+      <li>Jangan membagikan informasi pribadi sembarangan.</li>
+      <li>Gunakan pengaturan privasi akun.</li>
+      <li>Hindari Wi-Fi publik untuk transaksi penting.</li>
+      <li>Jangan memberikan kode OTP kepada siapa pun.</li>
+    </ul>
+  </div>
+
+  <div class="card activity">
+    <span class="activity-tag">Aktivitas 3 · Kelompokkan</span>
+    <p><b>Mana yang termasuk data pribadi yang harus dirahasiakan?</b></p>
+    <div id="sorter1"></div>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="nextSlide()">Lanjut ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 6 : KATA SANDI -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>🔑 Membuat Kata Sandi yang Kuat</h2>
+    <p>Kata sandi adalah kunci untuk melindungi akun dari akses orang yang tidak bertanggung jawab.</p>
+
+    <h3>Ciri Kata Sandi yang Kuat</h3>
+    <ul>
+      <li>Minimal 12 karakter.</li>
+      <li>Menggabungkan huruf besar dan kecil.</li>
+      <li>Menggunakan angka dan simbol.</li>
+      <li>Tidak memakai tanggal lahir atau nama sendiri.</li>
+      <li>Tidak memakai kata sandi yang sama untuk semua akun.</li>
+    </ul>
+    <div class="item">
+      💡 <b>Tips:</b> Aktifkan <b>verifikasi dua langkah</b> (2FA) agar akun tetap aman
+      walaupun kata sandi bocor.
+    </div>
+  </div>
+
+  <div class="card activity">
+    <span class="activity-tag">Aktivitas 4 · Simulasi</span>
+    <p><b>Uji kekuatan kata sandi.</b> Ketik contoh kata sandi (bukan kata sandi akun aslimu!).</p>
+    <input type="text" id="pw" placeholder="Contoh: Bunga!Langit#72" autocomplete="off" oninput="checkPw()">
+    <div class="meter"><i id="pwBar"></i></div>
+    <b id="pwLabel">Belum diketik</b>
+    <ul class="crit" id="pwCrit">
+      <li data-k="len">Minimal 12 karakter</li>
+      <li data-k="low">Ada huruf kecil</li>
+      <li data-k="up">Ada huruf besar</li>
+      <li data-k="num">Ada angka</li>
+      <li data-k="sym">Ada simbol (misal ! # @ $)</li>
+    </ul>
+    <p class="hint">Kata sandi ini hanya diperiksa di perangkatmu dan tidak dikirim ke mana pun.</p>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="nextSlide()">Lanjut ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 7 : PESAN MENCURIGAKAN -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>📩 Menghindari Pesan Mencurigakan</h2>
+
+    <svg class="illus" viewBox="0 0 520 130" width="520" role="img" aria-label="Ilustrasi pesan phishing dengan kail">
+      <rect x="20" y="25" width="260" height="85" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+      <text x="40" y="55" font-size="14" fill="#991b1b" font-weight="bold">Selamat! Anda menang hadiah 🎁</text>
+      <text x="40" y="78" font-size="13" fill="#991b1b">Klik tautan &amp; masukkan password...</text>
+      <text x="40" y="98" font-size="12" fill="#1e4fd8" text-decoration="underline">http://hadiah-palsu.example</text>
+      <path d="M280 68 H340" stroke="#6d3fd4" stroke-width="4" stroke-dasharray="8 6"/>
+      <circle cx="400" cy="65" r="42" fill="#e8efff" stroke="#1e4fd8" stroke-width="3"/>
+      <text x="400" y="80" font-size="40" text-anchor="middle">🎣</text>
+      <text x="470" y="60" font-size="12" fill="#14213d">Ini</text>
+      <text x="470" y="78" font-size="12" fill="#14213d" font-weight="bold">PHISHING!</text>
+    </svg>
+
+    <h3>Apa yang harus dilakukan?</h3>
+    <ul>
+      <li>Jangan langsung mengklik tautan.</li>
+      <li>Periksa alamat pengirim.</li>
+      <li>Jangan memberikan password atau kode OTP.</li>
+      <li>Pastikan informasi melalui situs atau aplikasi resmi.</li>
+      <li>Laporkan atau blokir pesan penipuan.</li>
+    </ul>
+  </div>
+
+  <div class="card activity">
+    <span class="activity-tag">Aktivitas 5 · Drag and Drop</span>
+    <p><b>Seret setiap pesan ke kotak yang tepat: Aman atau Mencurigakan.</b></p>
+    <div id="sorter2"></div>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="nextSlide()">Lanjut ke Kuis ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 8 : KUIS -->
+<section class="slide">
+  <div class="card">
+    <span class="badge" data-badge></span>
+    <h2>📝 Kuis Keamanan Digital</h2>
+    <p>Jawablah semua pertanyaan. Setelah menjawab, kamu akan melihat pembahasannya.</p>
+    <div id="quizBox"></div>
+    <p class="hint" id="quizProgress"></p>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button id="btnResult" onclick="nextSlide()" disabled>Lihat Hasil ▶</button>
+  </div>
+</section>
+
+<!-- SLIDE 9 : HASIL + RANGKUMAN -->
+<section class="slide">
+  <div class="card" style="text-align:center">
+    <span class="badge" data-badge></span>
+    <h2>🏆 Hasil Belajarmu</h2>
+    <div class="score-big" id="finalScore">0 / 0</div>
+    <p id="finalMsg"></p>
+    <div class="navigation" style="justify-content:center;flex-wrap:wrap">
+      <button onclick="retryQuiz()">🔄 Ulangi Kuis</button>
+      <button class="secondary" onclick="restartAll()">⏮ Ulangi dari Awal</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📌 Rangkuman Materi</h2>
+    <div class="item"><b>Keamanan digital</b> = melindungi perangkat, akun, jaringan, dan data pribadi.</div>
+    <div class="item"><b>Ancaman:</b> phishing, malware, peretasan, dan penipuan online.</div>
+    <div class="item"><b>Data pribadi</b> (KTP, alamat, OTP, kata sandi) harus dirahasiakan.</div>
+    <div class="item"><b>Kata sandi kuat:</b> ≥ 12 karakter, kombinasi huruf besar-kecil, angka, simbol, dan berbeda tiap akun. Tambahkan verifikasi dua langkah.</div>
+    <div class="item"><b>Pesan mencurigakan:</b> jangan klik, jangan beri OTP/password, cek lewat situs atau aplikasi resmi, lalu laporkan.</div>
+    <p style="text-align:center"><b>Berpikir dulu sebelum mengklik!</b></p>
+  </div>
+
+  <div class="card hidden" id="closing" style="text-align:center">
+    <h2>🎉 Terima kasih!</h2>
+    <p>Kamu telah menyelesaikan E-Learning Keamanan Digital. Terapkan kebiasaan aman di dunia digital setiap hari.</p>
+  </div>
+
+  <div class="navigation">
+    <button class="secondary" onclick="prevSlide()">◀ Kembali</button>
+    <button onclick="finishAll()">Selesai ✓</button>
+  </div>
+</section>
+
+<footer>E-Learning Keamanan Digital | Media Pembelajaran Interaktif</footer>
+
+</main>
+
+<script>
+/* ===== NAVIGASI ===== */
+const slides = document.querySelectorAll(".slide");
+let currentSlide = 0;
+
+function showSlide(n) {
+  if (n < 0 || n >= slides.length) return;
+  slides[currentSlide].classList.remove("active");
+  currentSlide = n;
+  slides[currentSlide].classList.add("active");
+  document.getElementById("stepLbl").textContent = "Slide " + (n + 1) + "/" + slides.length;
+  document.getElementById("barfill").style.width = ((n + 1) / slides.length * 100) + "%";
+  if (n === slides.length - 1) updateFinal();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function nextSlide() { showSlide(currentSlide + 1); }
+function prevSlide() { showSlide(currentSlide - 1); }
+
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") nextSlide();
+  if (e.key === "ArrowLeft") prevSlide();
+});
+
+slides.forEach((s, i) => {
+  const b = s.querySelector("[data-badge]");
+  if (b) b.textContent = "Slide " + (i + 1);
+});
+
+/* ===== AKTIVITAS 1: PEMANTIK ===== */
+function revealPemantik() {
+  document.getElementById("jawabPemantik").classList.remove("hidden");
+  document.getElementById("btnPemantik").disabled = true;
+}
+
+/* ===== AKTIVITAS 2: KARTU ANCAMAN ===== */
+const threats = [
+  { ic: "🎣", t: "Phishing", d: "Penipuan lewat pesan atau tautan palsu untuk mencuri informasi.",
+    ex: "Contoh: SMS \"Akun bank Anda diblokir, klik tautan ini\". Cegah: cek pengirim dan jangan klik." },
+  { ic: "🦠", t: "Malware", d: "Program berbahaya yang dapat merusak perangkat.",
+    ex: "Contoh: aplikasi bajakan atau file dari sumber tak jelas yang membawa virus. Cegah: pasang aplikasi dari toko resmi." },
+  { ic: "🕵️", t: "Peretasan", d: "Masuk ke akun atau sistem tanpa izin.",
+    ex: "Contoh: akun media sosial dibobol karena kata sandi lemah. Cegah: kata sandi kuat dan verifikasi dua langkah." },
+  { ic: "💸", t: "Penipuan Online", d: "Penipuan lewat internet untuk mendapatkan uang atau data korban.",
+    ex: "Contoh: toko online palsu dengan harga sangat murah. Cegah: cek ulasan dan beli di platform terpercaya." }
+];
+const opened = new Set();
+const threatBox = document.getElementById("threats");
+threats.forEach((x, i) => {
+  const c = document.createElement("div");
+  c.className = "threat";
+  c.innerHTML = '<div class="ic"></div><h3></h3><div class="d"></div><button class="secondary">Lihat contoh</button><div class="more hidden"></div>';
+  c.querySelector(".ic").textContent = x.ic;
+  c.querySelector("h3").textContent = (i + 1) + ". " + x.t;
+  c.querySelector(".d").textContent = x.d;
+  c.querySelector(".more").textContent = x.ex;
+  c.querySelector("button").onclick = e => {
+    const m = c.querySelector(".more");
+    m.classList.toggle("hidden");
+    e.target.textContent = m.classList.contains("hidden") ? "Lihat contoh" : "Sembunyikan";
+    opened.add(i);
+    document.getElementById("threatCount").textContent = "Kartu yang sudah kamu buka: " + opened.size + " dari " + threats.length;
+  };
+  threatBox.appendChild(c);
+});
+document.getElementById("threatCount").textContent = "Kartu yang sudah kamu buka: 0 dari " + threats.length;
+
+/* ===== AKTIVITAS 3 & 5: KELOMPOKKAN / DRAG AND DROP ===== */
+function createSorter(root, cfg) {
+  let selected = null;
+  let locked = false;
+
+  root.innerHTML = "";
+  const hint = document.createElement("p");
+  hint.className = "hint";
+  hint.textContent = "Seret kartu ke kotak, atau di HP: ketuk kartu lalu ketuk kotak tujuan. Ketuk kartu di dalam kotak untuk mengembalikannya.";
+  const pool = document.createElement("div");
+  pool.className = "pool";
+  const wrap = document.createElement("div");
+  wrap.className = "buckets";
+  const fb = document.createElement("div");
+  fb.className = "sort-fb";
+  const btns = document.createElement("div");
+  const bCheck = document.createElement("button");
+  bCheck.textContent = "Periksa Jawaban";
+  const bReset = document.createElement("button");
+  bReset.className = "secondary";
+  bReset.textContent = "Ulangi";
+  bReset.style.marginLeft = "8px";
+  btns.append(bCheck, bReset);
+
+  const bucketEls = {};
+  cfg.buckets.forEach(b => {
+    const el = document.createElement("div");
+    el.className = "bucket";
+    el.dataset.key = b.key;
+    const h = document.createElement("h4");
+    h.textContent = b.label;
+    el.appendChild(h);
+    bucketEls[b.key] = el;
+    wrap.appendChild(el);
+
+    el.addEventListener("click", () => place(el));
+    el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("over"); });
+    el.addEventListener("dragleave", () => el.classList.remove("over"));
+    el.addEventListener("drop", e => {
+      e.preventDefault();
+      el.classList.remove("over");
+      if (selected) place(el);
+    });
+  });
+
+  const chips = cfg.items.map((it, i) => {
+    const c = document.createElement("div");
+    c.className = "chip";
+    c.draggable = true;
+    c.textContent = it.text;
+    c.addEventListener("dragstart", e => {
+      if (locked) { e.preventDefault(); return; }
+      select(c);
+      e.dataTransfer.setData("text/plain", String(i));
+    });
+    c.addEventListener("click", e => {
+      e.stopPropagation();
+      if (locked) return;
+      if (selected && selected !== c && c.parentElement !== pool) { place(c.parentElement); return; }
+      if (c.parentElement !== pool) { pool.appendChild(c); clearSel(); return; }
+      select(c);
+    });
+    pool.appendChild(c);
+    return c;
+  });
+
+  function clearSel() { if (selected) selected.classList.remove("sel"); selected = null; }
+  function select(c) { clearSel(); selected = c; c.classList.add("sel"); }
+  function place(bucket) {
+    if (locked || !selected) return;
+    bucket.appendChild(selected);
+    clearSel();
+  }
+
+  bCheck.onclick = () => {
+    if (locked) return;
+    let ok = 0;
+    const wrong = [];
+    chips.forEach((c, i) => {
+      const it = cfg.items[i];
+      const inKey = c.parentElement.dataset ? c.parentElement.dataset.key : undefined;
+      if (inKey === it.key) { ok++; c.classList.add("ok"); }
+      else { c.classList.add("bad"); wrong.push(it); }
+      c.classList.remove("sel");
+    });
+    locked = true;
+    chips.forEach(c => c.draggable = false);
+    fb.innerHTML = "";
+    const p = document.createElement("p");
+    p.innerHTML = "<b></b>";
+    p.firstChild.textContent = ok === chips.length
+      ? "✔ Hebat! Semua benar (" + ok + "/" + chips.length + ")."
+      : "Benar " + ok + " dari " + chips.length + ". Perhatikan pembahasan berikut:";
+    p.firstChild.style.color = ok === chips.length ? "#15803d" : "#b45309";
+    fb.appendChild(p);
+    if (wrong.length) {
+      const ul = document.createElement("ul");
+      wrong.forEach(w => {
+        const li = document.createElement("li");
+        li.textContent = "\"" + w.text + "\" → " + w.why;
+        ul.appendChild(li);
+      });
+      fb.appendChild(ul);
+    }
+  };
+
+  bReset.onclick = () => {
+    locked = false;
+    clearSel();
+    chips.forEach(c => { c.classList.remove("ok", "bad"); c.draggable = true; pool.appendChild(c); });
+    fb.innerHTML = "";
+  };
+
+  root.append(hint, pool, wrap, btns, fb);
+}
+
+createSorter(document.getElementById("sorter1"), {
+  buckets: [
+    { key: "p", label: "🔒 Data pribadi (rahasiakan)" },
+    { key: "u", label: "🌐 Boleh diketahui umum" }
+  ],
+  items: [
+    { text: "Nomor KTP / NIK", key: "p", why: "Nomor identitas bisa dipakai untuk membuat akun atau pinjaman palsu." },
+    { text: "Kode OTP", key: "p", why: "OTP adalah kunci masuk akun, jangan diberikan kepada siapa pun." },
+    { text: "Alamat rumah lengkap", key: "p", why: "Alamat lengkap dapat membahayakan keselamatan jika diketahui orang asing." },
+    { text: "Kata sandi akun", key: "p", why: "Kata sandi hanya boleh diketahui oleh pemilik akun." },
+    { text: "Foto kartu pelajar", key: "p", why: "Memuat identitas lengkap, jadi bisa disalahgunakan." },
+    { text: "Hobi: suka membaca", key: "u", why: "Hobi umum biasanya tidak berbahaya jika dibagikan." },
+    { text: "Warna favorit", key: "u", why: "Informasi umum yang tidak mengidentifikasi dirimu." },
+    { text: "Berita yang kamu baca hari ini", key: "u", why: "Berita bersifat publik, bukan data pribadi." }
+  ]
+});
+
+createSorter(document.getElementById("sorter2"), {
+  buckets: [
+    { key: "a", label: "✅ Aman" },
+    { key: "s", label: "🚨 Mencurigakan" }
+  ],
+  items: [
+    { text: "\"Selamat! Anda menang Rp10 juta. Klik tautan ini dan masukkan password.\"", key: "s", why: "Hadiah mendadak dan meminta password adalah ciri phishing." },
+    { text: "Wali kelas menulis di grup kelas resmi: \"Besok ujian mulai pukul 07.30.\"", key: "a", why: "Berasal dari sumber yang dikenal dan tidak meminta data pribadi." },
+    { text: "\"Akun Anda diblokir! Kirim kode OTP agar dipulihkan.\"", key: "s", why: "Pihak resmi tidak pernah meminta kode OTP." },
+    { text: "Notifikasi pembaruan dari aplikasi yang kamu pasang lewat toko aplikasi resmi.", key: "a", why: "Pembaruan dari toko resmi aman dan justru menutup celah keamanan." },
+    { text: "\"Saya dari bank. Mohon kirim PIN Anda untuk verifikasi.\"", key: "s", why: "Bank tidak pernah meminta PIN lewat pesan." },
+    { text: "Temanmu mengirim tugas kelompok lewat email yang kamu kenal, tanpa meminta data pribadi.", key: "a", why: "Pengirim dikenal, isinya sesuai konteks, dan tidak meminta data pribadi." }
+  ]
+});
+
+/* ===== AKTIVITAS 4: SIMULASI KATA SANDI ===== */
+function checkPw() {
+  const v = document.getElementById("pw").value;
+  const r = {
+    len: v.length >= 12,
+    low: /[a-z]/.test(v),
+    up: /[A-Z]/.test(v),
+    num: /[0-9]/.test(v),
+    sym: /[^A-Za-z0-9]/.test(v)
+  };
+  let n = 0;
+  document.querySelectorAll("#pwCrit li").forEach(li => {
+    const ok = r[li.dataset.k];
+    li.classList.toggle("on", ok);
+    li.textContent = (ok ? "✔ " : "○ ") + li.textContent.replace(/^[✔○] /, "");
+    if (ok) n++;
+  });
+  const bar = document.getElementById("pwBar");
+  const lbl = document.getElementById("pwLabel");
+  bar.style.width = (v ? n / 5 * 100 : 0) + "%";
+  let text, color;
+  if (!v) { text = "Belum diketik"; color = "#dc2626"; }
+  else if (n <= 2) { text = "Lemah 😟"; color = "#dc2626"; }
+  else if (n <= 4) { text = "Sedang 🙂"; color = "#f59e0b"; }
+  else { text = "Kuat 💪"; color = "#16a34a"; }
+  bar.style.background = color;
+  lbl.textContent = text;
+  lbl.style.color = color;
+}
+checkPw();
+
+/* ===== KUIS ===== */
+const quiz = [
+  { q: "Apa yang dimaksud dengan phishing?",
+    o: ["Menjaga keamanan komputer", "Penipuan untuk mencuri informasi", "Membuat kata sandi"], a: 1,
+    why: "Phishing adalah penipuan lewat pesan atau tautan palsu untuk mencuri informasi, seperti password dan OTP." },
+  { q: "Apa yang harus dilakukan jika menerima tautan mencurigakan?",
+    o: ["Tidak langsung mengkliknya", "Langsung membukanya", "Membagikannya kepada teman"], a: 0,
+    why: "Tautan mencurigakan jangan diklik. Periksa dulu pengirimnya dan pastikan lewat situs resmi." },
+  { q: "Manakah contoh kata sandi yang lebih kuat?",
+    o: ["12345678", "Tanggal lahir", "Bunga!Langit#72"], a: 2,
+    why: "Kata sandi kuat panjang dan menggabungkan huruf besar-kecil, angka, dan simbol, serta tidak mudah ditebak." },
+  { q: "Informasi apa yang tidak boleh diberikan kepada orang lain?",
+    o: ["Informasi umum", "Password dan kode OTP", "Berita umum"], a: 1,
+    why: "Password dan OTP adalah kunci akunmu. Pihak resmi tidak pernah memintanya." },
+  { q: "Apa tujuan utama keamanan digital?",
+    o: ["Melindungi data dan perangkat", "Membagikan semua informasi", "Membuka semua tautan"], a: 0,
+    why: "Keamanan digital bertujuan melindungi perangkat, akun, dan data pribadi dari ancaman." },
+  { q: "Kamu menerima pesan: \"Akun Anda akan ditutup! Klik tautan ini untuk verifikasi.\" Tindakan yang paling tepat adalah...",
+    o: ["Klik tautan dan isi datanya agar akun aman", "Abaikan pesan, lalu cek akun lewat aplikasi atau situs resmi", "Teruskan pesan ke semua teman"], a: 1,
+    why: "Pesan bernada mengancam dan mendesak adalah ciri phishing. Cek langsung lewat aplikasi atau situs resmi, jangan lewat tautan di pesan." }
+];
+const letters = ["A", "B", "C"];
+let qAnswers = {};
+const quizBox = document.getElementById("quizBox");
+
+function buildQuiz() {
+  quizBox.innerHTML = "";
+  qAnswers = {};
+  quiz.forEach((it, qi) => {
+    const box = document.createElement("div");
+    box.className = "question";
+    const h = document.createElement("h3");
+    h.textContent = (qi + 1) + ". " + it.q;
+    box.appendChild(h);
+    it.o.forEach((txt, oi) => {
+      const b = document.createElement("button");
+      b.className = "option";
+      b.textContent = letters[oi] + ". " + txt;
+      b.onclick = () => answer(qi, oi, box);
+      box.appendChild(b);
+    });
+    const fb = document.createElement("p");
+    fb.className = "feedback";
+    box.appendChild(fb);
+    quizBox.appendChild(box);
+  });
+  updateQuizProgress();
+}
+
+function answer(qi, oi, box) {
+  if (qAnswers[qi] !== undefined) return;
+  qAnswers[qi] = oi;
+  const it = quiz[qi];
+  const opts = box.querySelectorAll(".option");
+  opts.forEach((b, i) => {
+    b.disabled = true;
+    if (i === it.a) b.classList.add("correct");
+    if (i === oi && oi !== it.a) b.classList.add("wrong");
+  });
+  const fb = box.querySelector(".feedback");
+  const good = oi === it.a;
+  fb.style.color = good ? "#15803d" : "#dc2626";
+  fb.textContent = good ? "✔ Benar! " : "✘ Belum tepat. Jawaban yang benar: " + letters[it.a] + ". ";
+  const ex = document.createElement("span");
+  ex.className = "explain";
+  ex.textContent = it.why;
+  fb.appendChild(ex);
+  updateQuizProgress();
+}
+
+function score() {
+  let s = 0;
+  quiz.forEach((it, i) => { if (qAnswers[i] === it.a) s++; });
+  return s;
+}
+
+function updateQuizProgress() {
+  const n = Object.keys(qAnswers).length;
+  document.getElementById("quizProgress").textContent =
+    "Terjawab: " + n + " dari " + quiz.length + (n === quiz.length ? " · Skor sementara: " + score() + "/" + quiz.length : "");
+  document.getElementById("btnResult").disabled = n < quiz.length;
+}
+
+/* ===== HASIL & PENUTUP ===== */
+function updateFinal() {
+  const total = quiz.length;
+  const s = score();
+  const answered = Object.keys(qAnswers).length;
+  document.getElementById("finalScore").textContent = s + " / " + total;
+  let msg;
+  if (answered < total) msg = "Kamu belum menyelesaikan kuis. Kembali ke slide 8 untuk menjawab semua soal.";
+  else if (s === total) msg = "Sangat baik! Semua jawabanmu benar. Kamu siap menjaga keamanan digitalmu. 🎉";
+  else if (s >= Math.ceil(total * 0.6)) msg = "Bagus! Pahami lagi pembahasan soal yang masih salah, lalu coba ulangi kuisnya.";
+  else msg = "Tetap semangat! Pelajari kembali materinya, lalu ulangi kuis.";
+  document.getElementById("finalMsg").textContent = msg;
+}
+
+function retryQuiz() {
+  buildQuiz();
+  showSlide(slides.length - 2);
+}
+
+function restartAll() {
+  buildQuiz();
+  opened.clear();
+  document.getElementById("closing").classList.add("hidden");
+  showSlide(0);
+}
+
+function finishAll() {
+  document.getElementById("closing").classList.remove("hidden");
+  document.getElementById("closing").scrollIntoView({ behavior: "smooth" });
+}
+
+buildQuiz();
+showSlide(0);
+</script>
+
+</body>
+</html>
